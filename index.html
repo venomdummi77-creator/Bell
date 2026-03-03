@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Sacred Bell — Wedding Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Noto+Serif+Devanagari:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --crimson: #8B0000;
+    --deep-crimson: #5C0000;
+    --gold: #D4AF37;
+    --gold-light: #F5D76E;
+    --saffron: #FF6B00;
+    --cream: #FDF5E0;
+    --dark: #1A0000;
+  }
+
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: var(--deep-crimson);
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--cream);
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: none;
+  }
+
+  /* ====== SCENE 1: Bell Screen ====== */
+  #scene1 {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #6B0000 0%, #3A0000 60%, #1A0000 100%);
+    transition: opacity 0.8s ease, visibility 0.8s;
+    cursor: pointer;
+    touch-action: manipulation;
+    will-change: opacity;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #scene1.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  #bell-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(212,175,55,0) 0%, transparent 70%);
+    transition: background 0.3s ease;
+    pointer-events: none;
+  }
+
+  #bell-wrap {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    width: 300px; height: 420px;
+    transform-origin: top center;
+  }
+
+  #tap-hint {
+    margin-top: 40px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    color: rgba(212,175,55,0.7);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  #progress-dots {
+    display: flex; gap: 16px; margin-top: 30px;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid rgba(212,175,55,0.4);
+    background: transparent;
+    transition: all 0.3s ease;
+  }
+  .dot.lit {
+    background: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 8px var(--gold), 0 0 20px rgba(212,175,55,0.4);
+  }
+
+  /* Bell SVG */
+  svg#bell-svg { overflow: visible; filter: drop-shadow(0 4px 20px rgba(0,0,0,0.5)); }
+
+  /* ====== SCENE 2: Invitation ====== */
+  #scene2 {
+    min-height: 100vh;
+    padding: 60px 20px 80px;
+    max-width: 680px;
+    margin: 0 auto;
+    opacity: 0;
+    will-change: opacity;
+    transition: opacity 1s ease;
+  }
+  #scene2.visible { opacity: 1; }
+
+  .reveal-section {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    will-change: opacity, transform;
+    contain: layout style;
+  }
+  .reveal-section.risen { opacity: 1; transform: translateY(0); }
+
+  /* Decorative divider */
+  .divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 32px auto; max-width: 300px;
+  }
+  .divider::before, .divider::after {
+    content:''; flex:1; height:1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .divider-icon { color: var(--gold); font-size: 1.2rem; }
+
+  h1.main-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    text-align: center;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #B8860B);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+  }
+
+  .sanskrit {
+    font-family: 'Noto Serif Devanagari', serif;
+    text-align: center;
+    font-size: 1.3rem;
+    color: rgba(212,175,55,0.8);
+    margin: 8px 0;
+  }
+
+  .couple-names {
+    text-align: center;
+    margin: 24px 0;
+  }
+  .couple-names h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 8vw, 3.8rem);
+    font-weight: 300;
+    font-style: italic;
+    background: linear-gradient(135deg, #FFF5D0, var(--gold-light), #E8C84A);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  .couple-names .ampersand {
+    font-size: clamp(1.4rem, 5vw, 2.5rem);
+    color: var(--gold);
+    display: block;
+    margin: 8px 0;
+  }
+
+  /* ====== SCRATCH CANVAS ====== */
+  #scratch-container {
+    position: relative;
+    width: 100%; max-width: 380px;
+    margin: 0 auto;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(212,175,55,0.3);
+  }
+
+  #scratch-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: rgba(212,175,55,0.6);
+    margin-bottom: 12px;
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+  }
+
+  #date-reveal {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    pointer-events: none;
+    background: linear-gradient(135deg, #3A0000, #5C0000);
+  }
+  #date-reveal.visible { opacity: 1; }
+  #date-reveal .date-text {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+  #date-reveal .date-sub {
+    font-size: 0.9rem;
+    color: rgba(212,175,55,0.7);
+    margin-top: 8px;
+    letter-spacing: 0.15em;
+    text-align: center;
+  }
+
+  #scratch-canvas {
+    display: block; width: 100%;
+    height: 200px; cursor: crosshair;
+    position: relative; z-index: 2;
+    touch-action: none;
+  }
+
+  /* Invitation info blocks */
+  .info-block {
+    text-align: center;
+    padding: 20px;
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 8px;
+    background: rgba(0,0,0,0.2);
+    margin: 16px 0;
+  }
+  .info-block .label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: rgba(212,175,55,0.6);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .info-block .value {
+    font-size: 1.1rem;
+    color: var(--cream);
+    line-height: 1.6;
+  }
+
+  /* RSVP */
+  .rsvp-btn {
+    display: block;
+    margin: 32px auto 0;
+    padding: 16px 48px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    background: linear-gradient(135deg, var(--gold), #B8860B);
+    color: var(--dark);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(212,175,55,0.3);
+  }
+  .rsvp-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(212,175,55,0.5);
+  }
+
+  /* ====== PETALS ====== */
+  .petal {
+    position: fixed;
+    pointer-events: none;
+    z-index: 50;
+    will-change: transform, opacity;
+    animation: fall linear forwards;
+    contain: strict;
+  }
+  @keyframes fall {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 0.9; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.5); opacity: 0; }
+  }
+
+  /* Corner bells — top-left and top-right */
+  .corner-bell {
+    position: fixed; z-index: 200;
+    pointer-events: none;
+    transform: translateY(-110%);
+  }
+  #bell-left  { top: 0; left: 10px; }
+  #bell-right { top: 0; right: 10px; transform: translateY(-110%) scaleX(-1); }
+  .corner-bell.drop {
+    animation: bellDrop 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  }
+  .corner-bell.rise {
+    animation: bellRise 0.6s ease-in forwards;
+  }
+  @keyframes bellDrop { from { transform: translateY(-110%); } to { transform: translateY(0); } }
+  @keyframes bellDrop-flip { from { transform: translateY(-110%) scaleX(-1); } to { transform: translateY(0) scaleX(-1); } }
+  @keyframes bellRise { from { transform: translateY(0); } to { transform: translateY(-120%); } }
+  @keyframes bellRise-flip { from { transform: translateY(0) scaleX(-1); } to { transform: translateY(-120%) scaleX(-1); } }
+  #bell-right.drop { animation-name: bellDrop-flip; }
+  #bell-right.rise { animation-name: bellRise-flip; }
+
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: rgba(212,175,55,0.3);
+    font-family: 'Cinzel', serif;
+  }
+</style>
+</head>
+<body>
+
+<!-- SCENE 1 -->
+<div id="scene1">
+  <div id="bell-glow"></div>
+  <div id="bell-wrap">
+    <svg id="bell-svg" width="280" height="400" viewBox="0 0 280 400" overflow="visible">
+      <defs>
+        <!-- Main bell gradient — warm brass -->
+        <linearGradient id="bellGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#FDE98A"/>
+          <stop offset="18%"  stop-color="#E8C840"/>
+          <stop offset="45%"  stop-color="#C8A020"/>
+          <stop offset="72%"  stop-color="#A07800"/>
+          <stop offset="100%" stop-color="#6B4E00"/>
+        </linearGradient>
+        <!-- Left-face highlight -->
+        <linearGradient id="bellHighlight" x1="0%" y1="0%" x2="100%" y2="80%">
+          <stop offset="0%"   stop-color="rgba(255,255,210,0.55)"/>
+          <stop offset="50%"  stop-color="rgba(255,230,120,0.15)"/>
+          <stop offset="100%" stop-color="rgba(255,255,210,0)"/>
+        </linearGradient>
+        <!-- Right shadow -->
+        <linearGradient id="bellShadow" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="rgba(40,20,0,0.45)"/>
+          <stop offset="100%" stop-color="rgba(40,20,0,0)"/>
+        </linearGradient>
+        <!-- Rim gradient -->
+        <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="#FDE060"/>
+          <stop offset="40%"  stop-color="#C89820"/>
+          <stop offset="100%" stop-color="#7A5800"/>
+        </linearGradient>
+        <!-- Hook chain ring -->
+        <linearGradient id="hookGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#FDE98A"/>
+          <stop offset="100%" stop-color="#9A7000"/>
+        </linearGradient>
+        <!-- Clapper string -->
+        <linearGradient id="clapperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#FFE566"/>
+          <stop offset="40%"  stop-color="#D4A010"/>
+          <stop offset="100%" stop-color="#7A5200"/>
+        </linearGradient>
+        <!-- Clapper ball radial -->
+        <radialGradient id="clapperBall" cx="35%" cy="30%" r="65%">
+          <stop offset="0%"   stop-color="#FFF0A0"/>
+          <stop offset="35%"  stop-color="#D4A820"/>
+          <stop offset="80%"  stop-color="#8B6200"/>
+          <stop offset="100%" stop-color="#5A3E00"/>
+        </radialGradient>
+        <!-- Engraving fill -->
+        <linearGradient id="engGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#7A5200"/>
+          <stop offset="100%" stop-color="#4A3000"/>
+        </linearGradient>
+        <!-- Lotus petal gradient -->
+        <radialGradient id="lotusPetal" cx="50%" cy="80%" r="80%">
+          <stop offset="0%"   stop-color="#C88000"/>
+          <stop offset="100%" stop-color="#5A3800"/>
+        </radialGradient>
+        <filter id="bellShadowF" x="-20%" y="-10%" width="140%" height="130%">
+          <feDropShadow dx="6" dy="12" stdDeviation="14" flood-color="rgba(0,0,0,0.7)"/>
+        </filter>
+        <filter id="glowF">
+          <feGaussianBlur stdDeviation="6" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- === HANGING CHAIN & RING === -->
+      <g id="bell-hook">
+        <!-- Decorative suspension ring at very top -->
+        <ellipse cx="140" cy="14" rx="22" ry="10" fill="none" stroke="url(#hookGrad)" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="140" cy="14" rx="22" ry="10" fill="none" stroke="rgba(255,240,150,0.35)" stroke-width="2"/>
+        <!-- Knob crown on top of bell -->
+        <ellipse cx="140" cy="34" rx="16" ry="8" fill="url(#hookGrad)"/>
+        <ellipse cx="140" cy="30" rx="12" ry="7" fill="url(#hookGrad)"/>
+        <ellipse cx="140" cy="26" rx="8"  ry="5" fill="#FDE98A"/>
+        <!-- Connecting shaft -->
+        <rect x="133" y="22" width="14" height="24" rx="7" fill="url(#hookGrad)"/>
+        <!-- Flange collar -->
+        <ellipse cx="140" cy="46" rx="20" ry="7" fill="url(#rimGrad)"/>
+        <ellipse cx="140" cy="43" rx="18" ry="5" fill="#FDE060" opacity="0.5"/>
+      </g>
+
+      <!-- === BELL BODY (pivot from top center 140,46) === -->
+      <g id="bell-body" filter="url(#bellShadowF)">
+
+        <!-- NECK — slim taper from collar down -->
+        <path d="M122,46 Q118,58 112,72 L168,72 Q162,58 158,46 Z" fill="url(#bellGrad)"/>
+        <path d="M122,46 Q118,58 112,72 L168,72 Q162,58 158,46 Z" fill="url(#bellHighlight)"/>
+
+        <!-- UPPER SHOULDER BAND — raised ring -->
+        <path d="M108,72 Q140,65 172,72 L172,84 Q140,77 108,84 Z" fill="url(#rimGrad)"/>
+        <!-- Highlight on band -->
+        <path d="M110,73 Q140,67 170,73" stroke="rgba(255,250,180,0.7)" stroke-width="2" fill="none"/>
+
+        <!-- DOT BORDER ABOVE SHOULDER -->
+        <g fill="url(#engGrad)">
+          <!-- 14 dots along band top edge -->
+          <circle cx="112" cy="70" r="3"/><circle cx="122" cy="68" r="3"/>
+          <circle cx="132" cy="67" r="3"/><circle cx="140" cy="67" r="3"/>
+          <circle cx="148" cy="67" r="3"/><circle cx="158" cy="68" r="3"/>
+          <circle cx="168" cy="70" r="3"/>
+        </g>
+
+        <!-- MAIN BELL DOME — wide, voluminous traditional shape -->
+        <path id="bell-dome"
+          d="M112,84
+             C106,90  96,105  88,125
+             C78,148  70,170  66,196
+             C62,218  62,235  68,246
+             L212,246
+             C218,235  218,218  214,196
+             C210,170  202,148  192,125
+             C184,105  174,90  168,84
+             Z"
+          fill="url(#bellGrad)"/>
+        <!-- Highlight — left lobe shine -->
+        <path
+          d="M112,84 C106,90 96,105 88,125 C80,145 74,165 70,188 L105,188 C104,165 108,140 116,118 C122,100 130,90 136,84 Z"
+          fill="url(#bellHighlight)" opacity="0.7"/>
+        <!-- Shadow — right -->
+        <path
+          d="M168,84 C174,90 184,105 192,125 C200,148 208,170 210,196 L200,200 C196,170 190,148 182,126 C176,108 170,94 164,84 Z"
+          fill="url(#bellShadow)" opacity="0.6"/>
+
+        <!-- === ENGRAVED PANELS === -->
+
+        <!-- Panel 1: Horizontal incised line pair (upper) -->
+        <path d="M86,116 Q140,108 194,116" stroke="url(#engGrad)" stroke-width="2.5" fill="none"/>
+        <path d="M84,122 Q140,114 196,122" stroke="rgba(255,220,80,0.5)" stroke-width="1" fill="none"/>
+
+        <!-- Panel 2: Traditional flower rosettes row -->
+        <g transform="translate(140,142)">
+          <!-- Center rosette -->
+          <g opacity="0.85">
+            <circle cx="0" cy="0" r="10" fill="none" stroke="url(#engGrad)" stroke-width="2"/>
+            <circle cx="0" cy="0" r="5"  fill="url(#engGrad)"/>
+            <!-- 8 petals -->
+            <g stroke="url(#engGrad)" stroke-width="1.5" fill="none">
+              <line x1="0" y1="-5" x2="0" y2="-10"/>
+              <line x1="0" y1="5"  x2="0"  y2="10"/>
+              <line x1="-5" y1="0" x2="-10" y2="0"/>
+              <line x1="5"  y1="0" x2="10"  y2="0"/>
+              <line x1="-3.5" y1="-3.5" x2="-7" y2="-7"/>
+              <line x1="3.5"  y1="-3.5" x2="7"  y2="-7"/>
+              <line x1="-3.5" y1="3.5"  x2="-7" y2="7"/>
+              <line x1="3.5"  y1="3.5"  x2="7"  y2="7"/>
+            </g>
+          </g>
+          <!-- Left rosette -->
+          <g transform="translate(-46,4)" opacity="0.75">
+            <circle cx="0" cy="0" r="8"  fill="none" stroke="url(#engGrad)" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="4"  fill="url(#engGrad)"/>
+            <g stroke="url(#engGrad)" stroke-width="1.2" fill="none">
+              <line x1="0" y1="-4" x2="0" y2="-8"/><line x1="0" y1="4" x2="0" y2="8"/>
+              <line x1="-4" y1="0" x2="-8" y2="0"/><line x1="4" y1="0" x2="8" y2="0"/>
+              <line x1="-3" y1="-3" x2="-6" y2="-6"/><line x1="3" y1="-3" x2="6" y2="-6"/>
+              <line x1="-3" y1="3" x2="-6" y2="6"/><line x1="3" y1="3" x2="6" y2="6"/>
+            </g>
+          </g>
+          <!-- Right rosette -->
+          <g transform="translate(46,4)" opacity="0.75">
+            <circle cx="0" cy="0" r="8"  fill="none" stroke="url(#engGrad)" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="4"  fill="url(#engGrad)"/>
+            <g stroke="url(#engGrad)" stroke-width="1.2" fill="none">
+              <line x1="0" y1="-4" x2="0" y2="-8"/><line x1="0" y1="4" x2="0" y2="8"/>
+              <line x1="-4" y1="0" x2="-8" y2="0"/><line x1="4" y1="0" x2="8" y2="0"/>
+              <line x1="-3" y1="-3" x2="-6" y2="-6"/><line x1="3" y1="-3" x2="6" y2="-6"/>
+              <line x1="-3" y1="3" x2="-6" y2="6"/><line x1="3" y1="3" x2="6" y2="6"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- Panel 3: Temple arch row (gopuram arches) -->
+        <g transform="translate(0,168)" opacity="0.8">
+          <line x1="74" y1="0" x2="206" y2="0" stroke="url(#engGrad)" stroke-width="2"/>
+          <line x1="72" y1="24" x2="208" y2="24" stroke="url(#engGrad)" stroke-width="2"/>
+          <!-- 5 arches -->
+          <path d="M76,24 L76,4  Q84,-4  92,4  L92,24"  fill="url(#lotusPetal)"/>
+          <path d="M98,24 L98,2  Q108,-8 118,2  L118,24" fill="url(#lotusPetal)"/>
+          <path d="M122,24 L122,0 Q140,-10 158,0 L158,24" fill="url(#lotusPetal)"/>
+          <path d="M162,24 L162,2 Q172,-8 182,2  L182,24" fill="url(#lotusPetal)"/>
+          <path d="M186,24 L186,4 Q194,-4 202,4  L202,24" fill="url(#lotusPetal)"/>
+          <!-- Dots in arch peaks -->
+          <circle cx="84"  cy="3"  r="2.5" fill="#FDE060"/>
+          <circle cx="108" cy="0"  r="2.5" fill="#FDE060"/>
+          <circle cx="140" cy="-2" r="3"   fill="#FDE060"/>
+          <circle cx="172" cy="0"  r="2.5" fill="#FDE060"/>
+          <circle cx="196" cy="3"  r="2.5" fill="#FDE060"/>
+        </g>
+
+        <!-- Panel 4: Lower dot band -->
+        <g fill="url(#engGrad)" transform="translate(0,208)">
+          <circle cx="76"  cy="0" r="3"/><circle cx="88"  cy="-2" r="3"/>
+          <circle cx="100" cy="-3" r="3"/><circle cx="112" cy="-3" r="3"/>
+          <circle cx="124" cy="-4" r="3"/><circle cx="136" cy="-4" r="3"/>
+          <circle cx="148" cy="-4" r="3"/><circle cx="160" cy="-4" r="3"/>
+          <circle cx="172" cy="-4" r="3"/><circle cx="184" cy="-3" r="3"/>
+          <circle cx="196" cy="-3" r="3"/><circle cx="208" cy="-2" r="3"/>
+          <circle cx="204" cy="0" r="3"/>
+        </g>
+
+        <!-- Panel 5: Lower incised line pair -->
+        <path d="M70,218 Q140,210 210,218" stroke="url(#engGrad)" stroke-width="2.5" fill="none"/>
+        <path d="M68,224 Q140,216 212,224" stroke="rgba(255,220,80,0.4)" stroke-width="1" fill="none"/>
+
+        <!-- BOTTOM FLARE / SKIRT — wide traditional flare -->
+        <path d="M68,246
+                 C62,250 56,255 52,262
+                 L228,262
+                 C224,255 218,250 212,246 Z"
+          fill="url(#rimGrad)"/>
+        <path d="M52,262 Q140,268 228,262 L232,272 Q140,280 48,272 Z"
+          fill="url(#bellGrad)"/>
+        <!-- Thick bottom rim ring -->
+        <ellipse cx="140" cy="272" rx="92" ry="12" fill="url(#rimGrad)"/>
+        <ellipse cx="140" cy="268" rx="88" ry="9"  fill="#FDE060" opacity="0.3"/>
+        <!-- Rim highlight line -->
+        <path d="M52,270 Q140,260 228,270" stroke="rgba(255,248,180,0.8)" stroke-width="2.5" fill="none"/>
+        <!-- Rim bottom shadow -->
+        <ellipse cx="140" cy="276" rx="90" ry="8" fill="rgba(0,0,0,0.35)"/>
+
+        <!-- === VISIBLE CLAPPER === -->
+        <g id="clapper">
+          <!-- Thin chain/rod from inside top -->
+          <line x1="140" y1="46" x2="140" y2="230"
+                stroke="#9A7200" stroke-width="4" stroke-linecap="round"/>
+          <!-- Chain highlight -->
+          <line x1="139" y1="46" x2="139" y2="230"
+                stroke="rgba(255,230,100,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Small chain links (decorative) -->
+          <g stroke="#7A5800" stroke-width="2" fill="none">
+            <ellipse cx="140" cy="80"  rx="5" ry="3"/>
+            <ellipse cx="140" cy="100" rx="5" ry="3"/>
+            <ellipse cx="140" cy="120" rx="5" ry="3"/>
+            <ellipse cx="140" cy="140" rx="5" ry="3"/>
+            <ellipse cx="140" cy="160" rx="5" ry="3"/>
+            <ellipse cx="140" cy="180" rx="5" ry="3"/>
+            <ellipse cx="140" cy="200" rx="5" ry="3"/>
+          </g>
+          <!-- CLAPPER BALL — large, prominent -->
+          <ellipse cx="140" cy="240" rx="22" ry="26" fill="url(#clapperBall)"/>
+          <!-- Clapper shine spot -->
+          <ellipse cx="133" cy="232" rx="8" ry="6" fill="rgba(255,255,200,0.45)"/>
+          <!-- Clapper equator ring engraving -->
+          <path d="M118,240 Q140,234 162,240" stroke="rgba(80,50,0,0.6)" stroke-width="2" fill="none"/>
+          <!-- Clapper bottom shadow -->
+          <ellipse cx="140" cy="262" rx="20" ry="5" fill="rgba(0,0,0,0.35)"/>
+        </g>
+
+      </g><!-- end bell-body -->
+    </svg>
+  </div>
+
+  <p id="tap-hint">✦ TAP TO BEGIN ✦</p>
+  <div id="progress-dots">
+    <div class="dot" id="d0"></div>
+    <div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div>
+  </div>
+</div>
+
+<!-- CORNER BELLS (left-top & right-top) -->
+<div id="bell-left" class="corner-bell">
+  <svg width="100" height="150" viewBox="0 0 180 260" style="filter:drop-shadow(0 0 10px rgba(212,175,55,0.6))">
+    <defs>
+      <linearGradient id="cbg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F5D76E"/>
+        <stop offset="50%" stop-color="#D4AF37"/>
+        <stop offset="100%" stop-color="#8B6914"/>
+      </linearGradient>
+    </defs>
+    <g transform="translate(90,0)">
+      <ellipse cx="0" cy="10" rx="14" ry="8" fill="none" stroke="url(#cbg)" stroke-width="5"/>
+      <path d="M-10,16 Q-14,28 -10,34 L10,34 Q14,28 10,16 Z" fill="url(#cbg)"/>
+      <rect x="-5" y="34" width="10" height="6" rx="2" fill="url(#cbg)"/>
+      <ellipse cx="0" cy="40" rx="8" ry="3" fill="url(#cbg)"/>
+    </g>
+    <g id="cb-left-body" transform="translate(90,40)">
+      <path d="M0,0 Q-4,6 -18,30 Q-42,70 -50,110 Q-56,140 -52,155 L52,155 Q56,140 50,110 Q42,70 18,30 Q4,6 0,0 Z" fill="url(#cbg)"/>
+      <ellipse cx="0" cy="155" rx="52" ry="10" fill="#A07800"/>
+      <ellipse cx="0" cy="155" rx="48" ry="7" fill="#C89820"/>
+      <g id="cb-left-clapper" transform="translate(0,60)">
+        <line x1="0" y1="0" x2="0" y2="75" stroke="#8B6914" stroke-width="3"/>
+        <ellipse cx="0" cy="82" rx="10" ry="12" fill="url(#cbg)"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<div id="bell-right" class="corner-bell">
+  <svg width="100" height="150" viewBox="0 0 180 260" style="filter:drop-shadow(0 0 10px rgba(212,175,55,0.6))">
+    <g transform="translate(90,0)">
+      <ellipse cx="0" cy="10" rx="14" ry="8" fill="none" stroke="url(#cbg)" stroke-width="5"/>
+      <path d="M-10,16 Q-14,28 -10,34 L10,34 Q14,28 10,16 Z" fill="url(#cbg)"/>
+      <rect x="-5" y="34" width="10" height="6" rx="2" fill="url(#cbg)"/>
+      <ellipse cx="0" cy="40" rx="8" ry="3" fill="url(#cbg)"/>
+    </g>
+    <g id="cb-right-body" transform="translate(90,40)">
+      <path d="M0,0 Q-4,6 -18,30 Q-42,70 -50,110 Q-56,140 -52,155 L52,155 Q56,140 50,110 Q42,70 18,30 Q4,6 0,0 Z" fill="url(#cbg)"/>
+      <ellipse cx="0" cy="155" rx="52" ry="10" fill="#A07800"/>
+      <ellipse cx="0" cy="155" rx="48" ry="7" fill="#C89820"/>
+      <g id="cb-right-clapper" transform="translate(0,60)">
+        <line x1="0" y1="0" x2="0" y2="75" stroke="#8B6914" stroke-width="3"/>
+        <ellipse cx="0" cy="82" rx="10" ry="12" fill="url(#cbg)"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<!-- SCENE 2 -->
+<div id="scene2">
+  <div style="height:20px"></div>
+
+  <div class="reveal-section">
+    <p class="sanskrit">शुभ विवाह</p>
+    <h1 class="main-title">Wedding Invitation</h1>
+    <div class="divider"><span class="divider-icon">✦</span></div>
+  </div>
+
+  <div class="reveal-section couple-names">
+    <h2>Ananya Krishnamurthy</h2>
+    <span class="ampersand">❧</span>
+    <h2>Vikram Sundaresan</h2>
+  </div>
+
+  <div class="reveal-section">
+    <div class="divider"><span class="divider-icon">🪔</span></div>
+    <p style="text-align:center;color:rgba(212,175,55,0.7);font-style:italic;font-size:1.05rem;line-height:1.8">
+      Together with their families,<br>
+      joyfully invite you to celebrate<br>the sacred union of their hearts
+    </p>
+    <div class="divider"><span class="divider-icon">✦</span></div>
+  </div>
+
+  <!-- SCRATCH TO REVEAL -->
+  <div class="reveal-section">
+    <p id="scratch-hint">✦ Scratch to reveal the date ✦</p>
+    <div id="scratch-container">
+      <div id="date-reveal">
+        <p class="date-text">14th February, 2026</p>
+        <p class="date-sub">Vasant Panchami · Auspicious Muhurtam</p>
+        <p style="color:rgba(212,175,55,0.5);font-size:0.75rem;margin-top:12px;letter-spacing:0.1em">9:00 AM · Shubh Lagna</p>
+      </div>
+      <canvas id="scratch-canvas" width="760" height="400"></canvas>
+    </div>
+  </div>
+
+  <!-- Info blocks -->
+  <div class="reveal-section" style="margin-top:40px">
+    <div class="info-block">
+      <div class="label">Venue</div>
+      <div class="value">Sri Venkateshwara Kalyana Mantapam<br>
+        <span style="color:rgba(212,175,55,0.6);font-size:0.9rem">15, Temple Street, Mylapore, Chennai — 600004</span>
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="label">Programme</div>
+      <div class="value" style="font-size:0.95rem;line-height:2">
+        Nalangu — 7:00 AM<br>
+        Muhurtam — 9:00 AM<br>
+        Lunch & Blessings — 12:30 PM
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="label">Hosted by</div>
+      <div class="value" style="font-size:0.95rem;line-height:2">
+        Shri & Smt. R. Krishnamurthy<br>
+        Shri & Smt. S. Sundaresan
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal-section" style="text-align:center;margin-top:32px">
+    <p class="sanskrit" style="font-size:1.1rem">सर्वे भवन्तु सुखिनः</p>
+    <p style="color:rgba(212,175,55,0.5);font-size:0.8rem;margin-top:8px;letter-spacing:0.1em">May all beings be happy</p>
+    <button class="rsvp-btn" onclick="alert('RSVP noted with blessings! 🙏')">RSVP with Blessings</button>
+  </div>
+
+  <footer>॥ शुभमस्तु ॥ &nbsp;·&nbsp; Auspiciousness to all</footer>
+</div>
+
+<script>
+// ==============================
+// AUDIO ENGINE
+// ==============================
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playBellTone(freq, time = 0) {
+  const ctx = getAudioCtx();
+  const now = ctx.currentTime + time;
+  const masterGain = ctx.createGain();
+  masterGain.gain.setValueAtTime(0.35, now);
+  masterGain.gain.exponentialRampToValueAtTime(0.001, now + 3.5);
+  masterGain.connect(ctx.destination);
+
+  // 3-partial bell: fundamental + 2nd partial (2.76x) + 3rd partial (5.4x)
+  const partials = [
+    { mult: 1, amp: 1 },
+    { mult: 2.76, amp: 0.5 },
+    { mult: 5.4, amp: 0.25 }
+  ];
+  partials.forEach(({mult, amp}) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq * mult, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * mult * 0.998, now + 3.5);
+    gain.gain.setValueAtTime(amp, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 3.5);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 4);
+  });
+}
+
+// ==============================
+// SCENE 1: BELL ANIMATION
+// ==============================
+const bellWrap = document.getElementById('bell-wrap');
+const bellGlow = document.getElementById('bell-glow');
+const tapHint = document.getElementById('tap-hint');
+const scene1 = document.getElementById('scene1');
+const scene2 = document.getElementById('scene2');
+
+// Ring sequence: 7 rings with frequencies and timing
+const rings = [
+  { freq: 740, delay: 0,    bellAmp: 24, clapAmp: 15, duration: 750 },
+  { freq: 880, delay: 950,  bellAmp: 28, clapAmp: 18, duration: 700 },
+  { freq: 988, delay: 1850, bellAmp: 18, clapAmp: 11, duration: 1000 },
+];
+
+let ringing = false;
+
+function animateBell(ring, index) {
+  const { bellAmp, clapAmp, duration } = ring;
+  const half = duration / 2;
+
+  // Bell wrap swings — pivot from top
+  bellWrap.style.transition = `transform ${half}ms cubic-bezier(0.4,0,0.2,1)`;
+  bellWrap.style.transform = `rotate(${bellAmp}deg)`;
+  // Clapper lags behind with offset swing (opposite direction = realistic pendulum lag)
+  const clapper = document.getElementById('clapper');
+  clapper.style.transformOrigin = '140px 46px';
+  clapper.style.transition = `transform ${half * 1.2}ms cubic-bezier(0.4,0,0.2,1)`;
+  clapper.style.transform = `translateX(${clapAmp * 3}px)`;
+
+  setTimeout(() => {
+    bellWrap.style.transition = `transform ${half}ms cubic-bezier(0.4,0,0.2,1)`;
+    bellWrap.style.transform = `rotate(${-bellAmp * 0.65}deg)`;
+    clapper.style.transition = `transform ${half * 1.1}ms cubic-bezier(0.4,0,0.2,1)`;
+    clapper.style.transform = `translateX(${-clapAmp * 2}px)`;
+  }, half);
+
+  setTimeout(() => {
+    bellWrap.style.transition = `transform ${duration * 0.6}ms ease-out`;
+    bellWrap.style.transform = 'rotate(0deg)';
+    clapper.style.transition = `transform ${duration * 0.7}ms ease-out`;
+    clapper.style.transform = 'translateX(0)';
+  }, duration);
+
+  // micro-shake removed (causes layout reflow via style.transform read on mobile)
+
+  // Glow
+  const intensity = 0.15 + (bellAmp / 28) * 0.35;
+  const size = 30 + bellAmp * 4;
+  bellGlow.style.background = `radial-gradient(ellipse ${size}% ${size}% at center, rgba(212,175,55,${intensity}) 0%, transparent 70%)`;
+  setTimeout(() => {
+    bellGlow.style.background = 'radial-gradient(ellipse at center, rgba(212,175,55,0) 0%, transparent 70%)';
+  }, 600);
+
+  // Light dot
+  setTimeout(() => {
+    document.getElementById('d' + index)?.classList.add('lit');
+  }, 80);
+}
+
+function startBellSequence() {
+  if (ringing) return;
+  ringing = true;
+  tapHint.style.opacity = '0';
+  getAudioCtx();
+
+  rings.forEach((ring, i) => {
+    setTimeout(() => {
+      animateBell(ring, i);
+      playBellTone(ring.freq);
+    }, ring.delay);
+  });
+
+  // After last ring, transition to scene 2
+  setTimeout(() => {
+    scene1.classList.add('hidden');
+    scene2.classList.add('visible');
+    document.getElementById('scratch-hint').style.display = 'block';
+    initScratch();
+    startPetalRain();
+    triggerRevealSections();
+  }, 3800);
+}
+
+// Prevent double-fire on mobile (touchstart fires 300ms before click)
+let _touchFired = false;
+scene1.addEventListener('touchstart', () => {
+  _touchFired = true;
+  startBellSequence();
+}, {passive: true});
+scene1.addEventListener('click', () => {
+  if (_touchFired) { _touchFired = false; return; }
+  startBellSequence();
+});
+
+// ==============================
+// REVEAL SECTIONS
+// ==============================
+function triggerRevealSections() {
+  const sections = document.querySelectorAll('.reveal-section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('risen');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  sections.forEach((s, i) => {
+    s.style.transitionDelay = `${i * 0.12}s`;
+    observer.observe(s);
+  });
+}
+
+// ==============================
+// SCRATCH CANVAS
+// ==============================
+function initScratch() {
+  const canvas = document.getElementById('scratch-canvas');
+  // DPR-aware: cap at 2x to avoid memory issues on high-DPI phones
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = canvas.offsetWidth;
+  const cssH = 200; // matches CSS height
+  canvas.width  = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  const ctx2 = canvas.getContext('2d', { alpha: false });
+  ctx2.scale(dpr, dpr);
+  const W = cssW, H = cssH;
+
+  // Draw crimson mandala background
+  ctx2.fillStyle = '#6B0000';
+  ctx2.fillRect(0, 0, W, H);
+
+  // Mandala pattern
+  const cx = W/2, cy = H/2;
+  ctx2.strokeStyle = 'rgba(180,120,0,0.25)';
+  ctx2.lineWidth = 1.5;
+  for (let spoke = 0; spoke < 16; spoke++) {
+    const angle = (spoke / 16) * Math.PI * 2;
+    ctx2.beginPath();
+    ctx2.moveTo(cx, cy);
+    ctx2.lineTo(cx + Math.cos(angle) * Math.max(W,H), cy + Math.sin(angle) * Math.max(W,H));
+    ctx2.stroke();
+  }
+  for (let r = 30; r < Math.max(W,H); r += 40) {
+    ctx2.beginPath();
+    ctx2.arc(cx, cy, r, 0, Math.PI*2);
+    ctx2.stroke();
+  }
+
+  // "SCRATCH HERE" text
+  ctx2.fillStyle = 'rgba(212,175,55,0.5)';
+  ctx2.font = 'bold 28px Cinzel, serif';
+  ctx2.textAlign = 'center';
+  ctx2.fillText('✦ SCRATCH TO REVEAL ✦', W/2, H/2);
+
+  let isDrawing = false;
+  let lastX = 0, lastY = 0;
+  let threshold = false;
+  let samplingTimer = null;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = W / rect.width, scaleY = H / rect.height;
+    if (e.touches) {
+      return [(e.touches[0].clientX - rect.left) * scaleX, (e.touches[0].clientY - rect.top) * scaleY];
+    }
+    return [(e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY];
+  }
+
+  function scratch(x, y) {
+    ctx2.globalCompositeOperation = 'destination-out';
+    // Draw smooth line from last point with radius 30
+    const dist = Math.hypot(x - lastX, y - lastY);
+    const steps = Math.max(1, Math.floor(dist / 5));
+    for (let i = 0; i <= steps; i++) {
+      const ix = lastX + (x - lastX) * (i / steps);
+      const iy = lastY + (y - lastY) * (i / steps);
+      const grad = ctx2.createRadialGradient(ix, iy, 0, ix, iy, 30);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(0.7, 'rgba(0,0,0,0.8)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx2.fillStyle = grad;
+      ctx2.beginPath();
+      ctx2.arc(ix, iy, 30, 0, Math.PI*2);
+      ctx2.fill();
+    }
+    ctx2.globalCompositeOperation = 'source-over';
+    lastX = x; lastY = y;
+  }
+
+  function checkThreshold() {
+    if (threshold) return;
+    const imgData = ctx2.getImageData(0, 0, W, H);
+    let cleared = 0, total = 0;
+    for (let px = 0; px < W; px += 7) {
+      for (let py = 0; py < H; py += 7) {
+        const idx = (py * W + px) * 4;
+        if (imgData.data[idx + 3] < 128) cleared++;
+        total++;
+      }
+    }
+    if (cleared / total > 0.50) {
+      threshold = true;
+      document.getElementById('date-reveal').classList.add('visible');
+      canvas.style.pointerEvents = 'none';
+      // Fade canvas
+      canvas.style.transition = 'opacity 1s';
+      canvas.style.opacity = '0';
+      triggerRevealBell();
+    }
+  }
+
+  canvas.addEventListener('mousedown', e => {
+    isDrawing = true;
+    [lastX, lastY] = getPos(e);
+  });
+  canvas.addEventListener('mousemove', e => {
+    if (!isDrawing) return;
+    const [x,y] = getPos(e);
+    scratch(x, y);
+    if (!samplingTimer) {
+      samplingTimer = setTimeout(() => { checkThreshold(); samplingTimer = null; }, 300);
+    }
+  });
+  canvas.addEventListener('mouseup', () => isDrawing = false);
+  canvas.addEventListener('touchstart', e => {
+    isDrawing = true;
+    [lastX, lastY] = getPos(e);
+    e.preventDefault();
+  }, {passive:false});
+  canvas.addEventListener('touchmove', e => {
+    if (!isDrawing) return;
+    const [x,y] = getPos(e);
+    scratch(x, y);
+    if (!samplingTimer) {
+      samplingTimer = setTimeout(() => { checkThreshold(); samplingTimer = null; }, 300);
+    }
+    e.preventDefault();
+  }, {passive:false});
+  canvas.addEventListener('touchend', () => isDrawing = false);
+}
+
+// ==============================
+// REVEAL BELL SEQUENCE — 2 corner bells
+// ==============================
+function swingCornerBell(bodyId, clapperId, direction) {
+  const body = document.getElementById(bodyId);
+  const clap = document.getElementById(clapperId);
+  if (!body) return;
+  const amp = direction * 18;
+  body.style.transition = 'transform 0.3s ease-out';
+  body.style.transformOrigin = 'top center';
+  body.style.transform = `rotate(${amp}deg)`;
+  clap.style.transition = 'transform 0.38s ease-out';
+  clap.style.transform = `translateX(${-amp * 0.6}px)`;
+  setTimeout(() => {
+    body.style.transform = `rotate(${-amp * 0.5}deg)`;
+    clap.style.transform = `translateX(${amp * 0.3}px)`;
+  }, 320);
+  setTimeout(() => {
+    body.style.transform = 'rotate(0deg)';
+    clap.style.transform = 'translateX(0)';
+  }, 650);
+}
+
+function triggerRevealBell() {
+  const bLeft  = document.getElementById('bell-left');
+  const bRight = document.getElementById('bell-right');
+  getAudioCtx();
+
+  // Drop both bells in
+  bLeft.classList.add('drop');
+  bRight.classList.add('drop');
+
+  // Ring 1 — both bells
+  setTimeout(() => {
+    playBellTone(880);
+    swingCornerBell('cb-left-body',  'cb-left-clapper',  1);
+    swingCornerBell('cb-right-body', 'cb-right-clapper', -1);
+    rainPetalsFromBells();
+  }, 500);
+
+  // Ring 2 — both bells
+  setTimeout(() => {
+    playBellTone(784);
+    swingCornerBell('cb-left-body',  'cb-left-clapper', -1);
+    swingCornerBell('cb-right-body', 'cb-right-clapper',  1);
+    rainPetalsFromBells();
+  }, 1500);
+
+  // Rise both bells back up
+  setTimeout(() => {
+    bLeft.classList.remove('drop');
+    bLeft.classList.add('rise');
+    bRight.classList.remove('drop');
+    bRight.classList.add('rise');
+    setTimeout(() => {
+      bLeft.classList.remove('rise');
+      bRight.classList.remove('rise');
+    }, 700);
+  }, 2800);
+}
+
+function rainPetalsFromBells() {
+  // Left bell — petals fall top-left downward
+  const bLeft  = document.getElementById('bell-left');
+  const bRight = document.getElementById('bell-right');
+  const lRect = bLeft.getBoundingClientRect();
+  const rRect = bRight.getBoundingClientRect();
+
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      dropPetalPooled(lRect.left + lRect.width/2, lRect.bottom);
+      dropPetalPooled(rRect.left + rRect.width/2, rRect.bottom);
+    }, i * 60);
+  }
+}
+
+// ==============================
+// PETALS
+// ==============================
+const petalColors = ['#D4AF37','#FF6B00','#8B0000','#FFD700','#FF4500','#FFA500','#B8860B'];
+const petalShapes = [
+  'M0,-10 Q5,0 0,10 Q-5,0 0,-10',
+  'M0,-12 Q8,-4 6,6 Q0,12 -6,6 Q-8,-4 0,-12',
+  'M0,-8 Q6,2 2,10 Q0,12 -2,10 Q-6,2 0,-8',
+  'M0,-14 C6,-8 8,0 4,8 Q0,14 -4,8 C-8,0 -6,-8 0,-14',
+];
+
+function makePetalEl() {
+  const el = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  el.setAttribute('width','20'); el.setAttribute('height','24');
+  el.setAttribute('viewBox','-10 -14 20 28');
+  el.classList.add('petal');
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d', petalShapes[Math.floor(Math.random() * petalShapes.length)]);
+  path.setAttribute('fill', petalColors[Math.floor(Math.random() * petalColors.length)]);
+  path.setAttribute('opacity','0.9');
+  el.appendChild(path);
+  return el;
+}
+
+// Top-to-bottom fall — used by corner bells and ambient rain
+function dropPetalDown(x, startY) {
+  const el = makePetalEl();
+  const dx = (Math.random() - 0.5) * 80;
+  const dy = window.innerHeight - startY + 80;
+  const rot = (Math.random() - 0.5) * 540;
+  const dur = 2.5 + Math.random() * 2.5;
+  el.style.cssText = `
+    left:${x + (Math.random()-0.5)*40}px; top:${startY}px;
+    --dx:${dx}px; --dy:${dy}px; --rot:${rot}deg;
+    animation-duration:${dur}s;
+    animation-timing-function:cubic-bezier(0.25,0.46,0.45,0.94);
+  `;
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+// Petal pool — cap live petals to avoid DOM bloat on mobile
+const MAX_LIVE_PETALS = 20;
+let _livePetals = 0;
+let _petalRainActive = false;
+
+function dropPetalPooled(x, startY) {
+  if (_livePetals >= MAX_LIVE_PETALS) return;
+  _livePetals++;
+  const el = makePetalEl();
+  const dx = (Math.random() - 0.5) * 80;
+  const dy = window.innerHeight - startY + 80;
+  const rot = (Math.random() - 0.5) * 540;
+  const dur = 2.5 + Math.random() * 2.5;
+  el.style.cssText = `left:${x + (Math.random()-0.5)*40}px;top:${startY}px;--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;animation-duration:${dur}s;animation-timing-function:cubic-bezier(0.25,0.46,0.45,0.94);`;
+  document.body.appendChild(el);
+  el.onanimationend = () => { el.remove(); _livePetals = Math.max(0, _livePetals - 1); };
+}
+
+function startPetalRain() {
+  if (_petalRainActive) return;
+  _petalRainActive = true;
+  function drop() {
+    if (!_petalRainActive) return;
+    const x = Math.random() * window.innerWidth;
+    dropPetalPooled(x, -10);
+    setTimeout(drop, 600 + Math.random() * 1200);
+  }
+  // Stagger initial drops
+  for (let i = 0; i < 4; i++) setTimeout(drop, i * 400);
+}
+</script>
+</body>
+</html>
